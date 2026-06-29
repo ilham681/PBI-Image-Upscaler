@@ -58,7 +58,7 @@ if uploaded_file is not None:
     st.write(f"**Dimensi Gambar Asli:** {width} x {height} piksel")
     st.image(image, caption="Gambar Asli", use_column_width=True)
 
-    batas_piksel = 5000000 if pilihan_skala == 4 else 10000000
+    batas_piksel = 5000000 if pilihan_skala == 4 else 1500000
     
     if total_pixels > batas_piksel:
         st.error(f"⚠️ Gambar terlalu besar untuk skala {pilihan_skala}x! (Total: {total_pixels:,} piksel). "
