@@ -7,47 +7,44 @@ import io
 import os
 import urllib.request
 
-# Fungsi untuk mendownload model otomatis jika belum ada
+# Fungsi untuk mendownload model FSRCNN otomatis
 def pastikan_model_ada(skala):
-    model_name = f"EDSR_x{skala}.pb"
-    url = f"https://github.com/Saafke/EDSR_Tensorflow/raw/master/models/{model_name}"
+    model_name = f"FSRCNN_x{skala}.pb"
+    # Link sekarang mengarah ke model FSRCNN
+    url = f"https://github.com/Saafke/FSRCNN_Tensorflow/raw/master/models/{model_name}"
     
-    # Jika file belum ada di sistem, maka download secara otomatis
     if not os.path.exists(model_name):
-        pesan = st.info(f"⬇️ Sedang mengunduh 'otak' AI ({model_name}) untuk pertama kalinya... Mohon tunggu sebentar.")
+        pesan = st.info(f"⬇️ Sedang mengunduh 'otak' AI baru ({model_name})...")
         try:
             urllib.request.urlretrieve(url, model_name)
-            pesan.success("✅ Unduhan otak AI selesai!")
+            pesan.success("✅ Unduhan selesai!")
         except Exception as e:
             st.error(f"Gagal mengunduh: {e}")
 
-# Fungsi untuk memuat model AI 
+# Fungsi untuk memuat model AI FSRCNN
 @st.cache_resource
 def load_model(skala):
     sr = dnn_superres.DnnSuperResImpl_create()
-    model_name = f"EDSR_x{skala}.pb"
+    model_name = f"FSRCNN_x{skala}.pb"
         
     try:
         sr.readModel(model_name)
-        sr.setModel("edsr", skala)
+        # NAMA MODEL DIUBAH MENJADI fsrcnn
+        sr.setModel("fsrcnn", skala)
         return sr
     except Exception as e:
         return None
 
 # --- TAMPILAN WEB ---
-st.title("Aplikasi Image Upscaler AI 🚀 (Versi Cloud)")
-st.write("Tingkatkan resolusi gambar Anda dengan cerdas dan aman!")
+st.title("Aplikasi Image Upscaler AI 🚀 (Versi Ringan & Cepat)")
+st.write("Menggunakan AI FSRCNN agar ramah untuk server gratis!")
 
 col1, col2 = st.columns(2)
 with col1:
     uploaded_file = st.file_uploader("1. Pilih gambar...", type=["jpg", "jpeg", "png"])
 with col2:
     st.write("2. Pilih Skala Pembesaran:")
-    pilihan_skala = st.radio(
-        "Skala:",
-        (2, 4),
-        format_func=lambda x: f"{x}x Lipat"
-    )
+    pilihan_skala = st.radio("Skala:", (2, 4), format_func=lambda x: f"{x}x Lipat")
 
 if uploaded_file is not None:
     image = Image.open(uploaded_file)
@@ -55,10 +52,11 @@ if uploaded_file is not None:
     total_pixels = width * height
     
     st.write("---")
-    st.write(f"**Dimensi Gambar Asli:** {width} x {height} piksel")
+    st.write(f"**Dimensi Asli:** {width} x {height} piksel")
     st.image(image, caption="Gambar Asli", use_column_width=True)
 
-    batas_piksel = 5000000 if pilihan_skala == 4 else 1500000
+    # Batas aman dinaikkan karena FSRCNN sangat ringan
+    batas_piksel = 1000000 if pilihan_skala == 4 else 2000000
     
     if total_pixels > batas_piksel:
         st.error(f"⚠️ Gambar terlalu besar untuk skala {pilihan_skala}x! (Total: {total_pixels:,} piksel). "
@@ -66,15 +64,13 @@ if uploaded_file is not None:
     else:
         if st.button(f"Upscale {pilihan_skala}x Sekarang"):
             
-            # Panggil fungsi auto-download sebelum AI bekerja
             pastikan_model_ada(pilihan_skala)
-            
             sr = load_model(pilihan_skala)
             
             if sr is None:
                 st.error(f"❌ Model AI gagal dimuat.")
             else:
-                with st.spinner(f'Memproses gambar menjadi {pilihan_skala}x lipat...'):
+                with st.spinner(f'Memproses gambar super cepat...'):
                     img_array = np.array(image)
                     img_bgr = cv2.cvtColor(img_array, cv2.COLOR_RGB2BGR)
 
@@ -95,6 +91,6 @@ if uploaded_file is not None:
                     st.download_button(
                         label=f"⬇️ Download Gambar Hasil ({pilihan_skala}x)",
                         data=byte_im,
-                        file_name=f"hasil_upscale_{pilihan_skala}x.png",
+                        file_name=f"hasil_fsrcnn_{pilihan_skala}x.png",
                         mime="image/png"
                     )
